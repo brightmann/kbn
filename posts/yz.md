@@ -1,7 +1,6 @@
 ---
 author: Siddhartha Mukherjee
 date: '2026-12-18T16:34:00.000Z'
-hero_image: ../static/alfons-taekema-bali.jpg
 title: '被评为世界No.1，中国最安逸的城市，它排第二，没谁敢称第一'
 ---
 
