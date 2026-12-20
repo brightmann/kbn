@@ -14,44 +14,42 @@ const BlogList = ({ allBlogs }) => {
   return (
     <>
       <ul className="list">
-        {allBlogs.length > 1 &&
-          allBlogs.map(post => (
-            <Link key={post.slug} href={{ pathname: `/blog/${post.slug}` }}>
+        {allBlogs.map(post => (
+          <li key={post.slug}>
+            <Link href={{ pathname: `/blog/${post.slug}` }}>
               <a>
-                <li>
+                {post.frontmatter.hero_image && (
                   <div className="hero_image">
-                    <img
-                      src={post.frontmatter.hero_image}
-                      alt={post.frontmatter.hero_image}
+                    <img src={post.frontmatter.hero_image} alt="" />
+                  </div>
+                )}
+                <div className="blog__info">
+                  <h2>{post.frontmatter.title}</h2>
+                  <h3>{reformatDate(post.frontmatter.date)}</h3>
+                  <div className="blog__excerpt">
+                    <ReactMarkdown
+                      source={truncateSummary(post.markdownBody)}
+                      renderers={{ link: 'span', image: () => null }}
                     />
                   </div>
-                  <div className="blog__info">
-                    <h2>{post.frontmatter.title}</h2>
-                    <h3> {reformatDate(post.frontmatter.date)}</h3>
-                    <p>
-                      <ReactMarkdown
-                        source={truncateSummary(post.markdownBody)}
-                      />
-                    </p>
-                  </div>
-                </li>
+                </div>
               </a>
             </Link>
-          ))}
+          </li>
+        ))}
       </ul>
       <style jsx>
         {`
-          margin-bottom: 0;
           a:hover {
             opacity: 1;
           }
-          a:hover li div.hero_image img {
+          a:hover div.hero_image img {
             opacity: 0.8;
             transition: opacity 0.3s ease;
           }
-          a:hover li .blog__info h2,
-          a:hover li .blog__info h3,
-          a:hover li .blog__info p {
+          a:hover .blog__info h2,
+          a:hover .blog__info h3,
+          a:hover .blog__excerpt {
             transform: translateX(10px);
             transition: transform 0.5s ease-out;
           }
@@ -59,7 +57,6 @@ const BlogList = ({ allBlogs }) => {
             width: 100%;
             height: 33vh;
             overflow: hidden;
-            background-color: #000;
           }
           .hero_image img {
             object-fit: cover;
@@ -75,21 +72,22 @@ const BlogList = ({ allBlogs }) => {
             padding: 1.5rem 1.25rem;
             transform: translateX(0px);
             transition: transform 0.3s ease-in;
-            border-bottom: 1px solid #ebebeb;
+            min-width: 0;
+            flex: 1;
           }
           .blog__info h2,
           .blog__info h3,
-          .blog__info p {
+          .blog__excerpt {
             transform: translateX(0px);
             transition: transform 0.5s ease-out;
           }
           li {
-            opacity: inherit;
-            display: flex;
-            justify-content: center;
-            flex-direction: column;
-            min-height: 38vh;
             margin-bottom: 0;
+            border-bottom: 1px solid #ebebeb;
+          }
+          li > a {
+            display: flex;
+            flex-direction: column;
           }
           h2 {
             margin-bottom: 0.5rem;
@@ -97,26 +95,24 @@ const BlogList = ({ allBlogs }) => {
           h3 {
             margin-bottom: 1rem;
           }
-          p {
+          .blog__excerpt {
             max-width: 900px;
+            overflow-wrap: break-word;
           }
           @media (min-width: 768px) {
-            li {
-              min-height: 250px;
-              height: 33.333vh;
+            li > a {
               flex-direction: row;
             }
             .hero_image {
-              height: 100%;
+              flex: 0 0 30%;
+              height: 33.333vh;
+              min-height: 250px;
             }
             .hero_image img {
               min-width: 100%;
               height: 100%;
               width: auto;
               min-height: 0;
-            }
-            .blog__info {
-              min-width: 70%;
             }
           }
           @media (min-width: 1280px) {
