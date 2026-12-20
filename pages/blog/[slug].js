@@ -5,6 +5,41 @@ const glob = require('glob')
 
 import Layout from '../../components/Layout'
 
+// Match a standalone embed, not arbitrary raw HTML. Never forward its attributes.
+const iframeTag = /^<iframe((?:\s+[\w:-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'`=<>]+))?)*)\s*>\s*<\/iframe\s*>$/i
+const iframeAttribute = /([\w:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'`=<>]+)))?/g
+const youtubeEmbed = /^https:\/\/(?:www\.)?(youtube(?:-nocookie)?\.com)\/embed\/([A-Za-z0-9_-]{11})$/i
+
+function ArticleHtml({ value }) {
+  const tag = value.trim().match(iframeTag)
+  if (!tag) return value
+
+  const attrs = Object.create(null)
+  for (const [, key, doubleQuoted, singleQuoted, unquoted] of tag[1].matchAll(iframeAttribute)) {
+    const name = key.toLowerCase()
+    if (name in attrs) return value
+    attrs[name] = doubleQuoted || singleQuoted || unquoted || ''
+  }
+
+  const video = (attrs.src || '').match(youtubeEmbed)
+  if (!video) return value
+  const [, host, id] = video
+
+  return (
+    <>
+      <iframe
+        src={`https://www.${host.toLowerCase()}/embed/${id}`}
+        title={attrs.title || 'YouTube video'}
+        allow="encrypted-media; picture-in-picture; fullscreen"
+        allowFullScreen
+        referrerPolicy="strict-origin-when-cross-origin"
+        style={{ display: 'block', width: '100%', aspectRatio: '16 / 9', border: 0 }}
+      />
+      <a href={`https://www.youtube.com/watch?v=${id}`}>Watch on YouTube</a>
+    </>
+  )
+}
+
 export default function BlogTemplate({ frontmatter, markdownBody, siteTitle }) {
   function reformatDate(fullDate) {
     const date = new Date(fullDate)
@@ -35,7 +70,11 @@ export default function BlogTemplate({ frontmatter, markdownBody, siteTitle }) {
           <h3>{reformatDate(frontmatter.date)}</h3>
         </div>
         <div className="blog__body">
-          <ReactMarkdown source={markdownBody} />
+          <ReactMarkdown
+            source={markdownBody}
+            escapeHtml
+            renderers={{ html: ArticleHtml }}
+          />
         </div>
         <h2 className="blog__footer">Written By: {frontmatter.author}</h2>
       </article>
